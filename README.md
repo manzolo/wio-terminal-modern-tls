@@ -2,7 +2,7 @@
 
 **English** · [Italiano](README.it.md)
 
-[![build](https://github.com/manzolo/wio-terminal-modern-tls/actions/workflows/build.yml/badge.svg)](https://github.com/manzolo/wio-terminal-modern-tls/actions/workflows/build.yml)
+[![build](https://github.com/manzolo/wio-terminal-modern-tls/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/manzolo/wio-terminal-modern-tls/actions/workflows/build.yml)
 
 > **Unofficial.** Not made, endorsed or supported by Seeed Studio or Realtek. You flash it at your own risk.
 > Going back to the official firmware is one command (`make restore-official`), see below.

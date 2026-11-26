@@ -2,7 +2,7 @@
 
 [English](README.md) · **Italiano**
 
-[![build](https://github.com/manzolo/wio-terminal-modern-tls/actions/workflows/build.yml/badge.svg)](https://github.com/manzolo/wio-terminal-modern-tls/actions/workflows/build.yml)
+[![build](https://github.com/manzolo/wio-terminal-modern-tls/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/manzolo/wio-terminal-modern-tls/actions/workflows/build.yml)
 
 > **Non ufficiale.** Né Seeed Studio né Realtek l'hanno fatto, approvato o lo supportano: lo scrivi sul tuo Wio a
 > tuo rischio. Tornare al firmware ufficiale è un comando (`make restore-official`), vedi sotto.

@@ -1,0 +1,10 @@
+{
+  "_note": "Example channel list (IARU Region 1 calling/activity frequencies). Replace with your radio's memories, then run tools/gen_channels.py.",
+  "channels": [
+    {"n": 1, "name": "V40",  "freq": 145.5,   "duplex": "",  "offset": 0,   "tone": null, "where": "2 m FM calling frequency (simplex)", "confidence": "certain"},
+    {"n": 2, "name": "APRS", "freq": 144.8,   "duplex": "",  "offset": 0,   "tone": null, "where": "APRS, Europe (receive)", "confidence": "certain"},
+    {"n": 3, "name": "ISS",  "freq": 145.8,   "duplex": "",  "offset": 0,   "tone": null, "where": "ISS voice downlink (receive)", "confidence": "high"},
+    {"n": 4, "name": "R6EX", "freq": 145.75,  "duplex": "-", "offset": 0.6, "tone": 88.5, "where": "example repeater R6 (replace with yours)", "confidence": "low"},
+    {"n": 5, "name": "U280", "freq": 433.5,   "duplex": "",  "offset": 0,   "tone": null, "where": "70 cm FM calling frequency (simplex)", "confidence": "certain"}
+  ]
+}

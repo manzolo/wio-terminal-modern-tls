@@ -1,0 +1,76 @@
+name: build
+
+# Builds the firmware from scratch on every push, exactly like a user would (make setup && make build), runs the
+# unit tests and compiles the examples. The firmware images are NOT uploaded: they contain Realtek's binary
+# libraries, which come with no license that allows redistribution. Only the manifest with the SHA-256 of the
+# images is kept, so you can check that your local build is byte-identical (the build is reproducible).
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write   # only used by the release job on tags
+
+jobs:
+  firmware:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install arduino-cli
+        run: |
+          curl -fsSL -o arduino-cli.tar.gz https://github.com/arduino/arduino-cli/releases/download/v1.6.0/arduino-cli_1.6.0_Linux_64bit.tar.gz
+          curl -fsSL -o checksums.txt https://github.com/arduino/arduino-cli/releases/download/v1.6.0/1.6.0-checksums.txt
+          echo "$(grep Linux_64bit.tar.gz checksums.txt | cut -d' ' -f1)  arduino-cli.tar.gz" | sha256sum -c -
+          mkdir -p "$HOME/bin" && tar -xzf arduino-cli.tar.gz -C "$HOME/bin" arduino-cli
+          echo "$HOME/bin" >> "$GITHUB_PATH"
+      - name: Unit tests
+        run: make test
+      - name: Cache downloads
+        uses: actions/cache@v4
+        with:
+          path: |
+            work/arduino-downloads
+            work/tls/mbedtls-3.6.7.tar.bz2
+          key: downloads-${{ hashFiles('scripts/common.sh') }}
+      - name: make setup
+        run: make setup
+      - name: make build
+        run: make build
+      - name: Compare with the published reference hashes
+        run: |
+          cd work/firmware/images
+          sha256sum -c ../../../docs/reference-sha256.txt
+      - name: Compile the examples (Wio Terminal / SAMD51)
+        run: |
+          arduino-cli config init --overwrite
+          arduino-cli config add board_manager.additional_urls https://files.seeedstudio.com/arduino/package_seeeduino_boards_index.json
+          arduino-cli core update-index
+          arduino-cli core install Seeeduino:samd
+          arduino-cli lib install "Seeed Arduino rpcWiFi"
+          for d in examples/https-check examples/ham-dashboard; do
+            cp "$d/secrets.h.example" "$d/secrets.h"
+            arduino-cli compile -b Seeeduino:samd:seeed_wio_terminal "$d"
+          done
+      - name: Keep the manifest and the build log
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-manifest
+          path: |
+            work/firmware/images/manifest.txt
+            work/firmware/compile.log
+
+      - name: Release (tags only) - manifest and hashes, no binaries
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp work/firmware/images/manifest.txt manifest.txt
+          gh release create "$GITHUB_REF_NAME" manifest.txt docs/reference-sha256.txt \
+            --title "$GITHUB_REF_NAME" \
+            --notes "Build recipe for the Wio Terminal modern-TLS Wi-Fi firmware (2.1.3-coloz-tls12.1). No firmware images are attached (Realtek binary libraries, no redistribution license): build them with \`make setup && make build\` and compare with the SHA-256 in reference-sha256.txt - the build is reproducible."

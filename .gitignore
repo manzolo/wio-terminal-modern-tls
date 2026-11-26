@@ -1,0 +1,4 @@
+work/
+secrets.h
+.check-public.local
+__pycache__/

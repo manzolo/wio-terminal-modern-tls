@@ -228,9 +228,12 @@ void pageSolar() {
 }
 
 static const int CHANNEL_ROWS = 8;
+static const int COL_N = 6, COL_NAME = 28, COL_RX = 92, COL_TX = 170, COL_TONE = 250;
 void pageChannels() {
   tft.setTextFont(2); tft.setTextDatum(TL_DATUM); tft.setTextColor(TFT_LIGHTGREY, TFT_BLACK);
-  tft.drawString("n  name      receive     transmit    tone", 6, 26);
+  // font 2 is proportional: every column at a fixed x
+  tft.drawString("n", COL_N, 26); tft.drawString("name", COL_NAME, 26); tft.drawString("receive", COL_RX, 26);
+  tft.drawString("transmit", COL_TX, 26); tft.drawString("tone", COL_TONE, 26);
   for (int r = 0; r < CHANNEL_ROWS; r++) {
     int i = firstChannel + r, y = 44 + r * 17;
     tft.fillRect(0, y, 320, 17, TFT_BLACK);
@@ -238,12 +241,14 @@ void pageChannels() {
     const Channel &c = CHANNELS[i];
     uint16_t bg = i == selected ? TFT_DARKGREEN : TFT_BLACK;
     if (i == selected) tft.fillRect(0, y, 320, 17, bg);
-    char b[64], tone[8];
+    char tone[8];
     if (c.tone10) snprintf(tone, sizeof tone, "%d.%d", c.tone10 / 10, c.tone10 % 10); else snprintf(tone, sizeof tone, "-");
-    snprintf(b, sizeof b, "%-2d %-6s %3ld.%04ld %3ld.%04ld %s", c.n, c.name, c.rxHz / 1000000, c.rxHz % 1000000 / 100,
-             c.txHz / 1000000, c.txHz % 1000000 / 100, tone);
+    char rx[12], tx[12];
+    snprintf(rx, sizeof rx, "%ld.%04ld", c.rxHz / 1000000, c.rxHz % 1000000 / 100);
+    snprintf(tx, sizeof tx, "%ld.%04ld", c.txHz / 1000000, c.txHz % 1000000 / 100);
     tft.setTextColor(!strcmp(c.confidence, "low") ? TFT_ORANGE : TFT_WHITE, bg);
-    tft.drawString(b, 6, y + 1);
+    tft.drawString(String(c.n), COL_N, y + 1); tft.drawString(c.name, COL_NAME, y + 1);
+    tft.drawString(rx, COL_RX, y + 1); tft.drawString(tx, COL_TX, y + 1); tft.drawString(tone, COL_TONE, y + 1);
   }
   tft.fillRect(0, 182, 320, 40, TFT_BLACK);
   const Channel &c = CHANNELS[selected];

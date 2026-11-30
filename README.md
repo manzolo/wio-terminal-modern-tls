@@ -4,6 +4,10 @@
 
 [![build](https://github.com/manzolo/wio-terminal-modern-tls/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/manzolo/wio-terminal-modern-tls/actions/workflows/build.yml)
 
+> **Archived (2026-11-30).** This repository is no longer maintained: use Seeed's official Wi-Fi firmware
+> **[v2.2.0](https://github.com/Seeed-Studio/seeed-ambd-firmware/releases/tag/v2.2.0)**. It stays online, read-only,
+> for the links that point here, the examples and the notes.
+
 > **Update, 2026-11-30: it is official now.** Seeed merged
 > [PR #21](https://github.com/Seeed-Studio/seeed-ambd-firmware/pull/21) and
 > [PR #22](https://github.com/Seeed-Studio/seeed-ambd-firmware/pull/22) and published the Wi-Fi firmware

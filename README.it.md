@@ -4,6 +4,14 @@
 
 [![build](https://github.com/manzolo/wio-terminal-modern-tls/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/manzolo/wio-terminal-modern-tls/actions/workflows/build.yml)
 
+> **Novità del 2026-11-30: ora è ufficiale.** Seeed ha accettato la
+> [PR #21](https://github.com/Seeed-Studio/seeed-ambd-firmware/pull/21) e la
+> [PR #22](https://github.com/Seeed-Studio/seeed-ambd-firmware/pull/22) e ha pubblicato il firmware Wi-Fi
+> **[v2.2.0](https://github.com/Seeed-Studio/seeed-ambd-firmware/releases/tag/v2.2.0)**, con lo stesso client TLS
+> moderno e le immagini pronte. **Usa quello** (vedi [il firmware ufficiale 2.2.0](#il-firmware-ufficiale-220) qui
+> sotto). Questo repository resta come build riproducibile su Linux della PR com'era prima dell'unione, e i suoi
+> esempi funzionano con tutti e due i firmware.
+
 > **Non ufficiale.** Né Seeed Studio né Realtek l'hanno fatto, approvato o lo supportano: lo scrivi sul tuo Wio a
 > tuo rischio. Tornare al firmware ufficiale è un comando (`make restore-official`), vedi sotto.
 
@@ -17,7 +25,7 @@ l'HTTPS verso i server di oggi non funziona. Anche `https://example.com` dà `-1
 A ottobre 2026 l'utente GitHub **[coloz](https://github.com/coloz)** ha proposto a Seeed una correzione,
 [la PR #21 di seeed-ambd-firmware](https://github.com/Seeed-Studio/seeed-ambd-firmware/pull/21). Aggiunge un client
 **Mbed TLS 3.6.7** con TLS 1.2, ECDHE + AES-GCM, SNI e controllo completo del certificato (catena, nome, date).
-La versione si chiama `2.1.3-coloz-tls12.1`. Mentre scriviamo **non è stata accettata** e **non ha binari**.
+La versione si chiama `2.1.3-coloz-tls12.1`. Fino al 2026-11-30 **non era stata accettata** e **non aveva binari**; poi Seeed l'ha unita come versione 2.2.0.
 Gli strumenti per compilarla e scriverla sono solo per **Windows**.
 
 **Questo repository la compila su Linux con pochi comandi, la scrive sul Wio e verifica che controlli davvero i
@@ -147,6 +155,41 @@ make restore-official   # riscrive le immagini 2.1.3 ufficiali che vengono con a
 
 Poi carica uno sketch che **non** chiami il metodo di preparazione: il firmware ufficiale non lo conosce.
 
+## Il firmware ufficiale 2.2.0
+
+Dal 2026-11-30 Seeed distribuisce il client TLS moderno in una sua release. Servono solo le immagini e lo strumento
+di Seeed per scriverle, niente compilazione:
+
+```sh
+curl -LO https://github.com/Seeed-Studio/seeed-ambd-firmware/releases/download/v2.2.0/20261130-seeed-ambd-firmware-rpc-v2.2.0.zip
+mkdir v2.2.0 && unzip 20261130-seeed-ambd-firmware-rpc-v2.2.0.zip -d v2.2.0
+(cd v2.2.0 && sha256sum -c SHA256SUMS)
+git clone https://github.com/Seeed-Studio/ambd_flash_tool && cd ambd_flash_tool
+python3 ambd_flash_tool.py flash --dir ../v2.2.0      # cavo collegato finché non dice "Success"
+```
+
+Dopo, `rpc_system_version()` risponde `2.2.0`. La preparazione non cambia (entropia + ora UTC, da rinnovare entro 6
+ore, vedi [3. Verificarlo](#3-verificarlo)), e nemmeno i file per lo sketch: quelli di Seeed sono in
+[`tools/host/`](https://github.com/Seeed-Studio/seeed-ambd-firmware/tree/v2.2.0/tools/host) e cambia solo la
+versione che accettano. Quelli dei nostri esempi accettano sia `2.2.0` sia `2.1.3-coloz-tls12.1`. Il repository di
+Seeed compila anche da sé le immagini su Linux (`bash ci/build-firmware.sh`).
+
+Provato sul nostro Wio Terminal il 2026-11-30: le impronte di `SHA256SUMS` tornano, la scrittura dice `Success` e
+`examples/https-check` risponde:
+
+```
+wifi firmware: 2.2.0
+provision: 0
+right CA (Starfield Root G2): 200
+wrong CA (ISRG Root X1): -1
+right CA again: 200
+done
+```
+
+Le due immagini di boot della 2.2.0 sono identiche byte per byte alle ufficiali 2.1.3 e alle nostre;
+`km0_km4_image2.bin` è diversa (versione e percorsi della build). Come dicono le note della release, la 2.2.0
+**rifiuta** una connessione HTTPS senza CA (o PSK) invece di collegarsi senza autenticare il server: metti sempre una CA.
+
 ## Sicurezza
 
 Prima di scriverlo sul Wio abbiamo fatto leggere la diff della PR a un revisore separato, per cercare qualunque
@@ -192,9 +235,9 @@ canali.
 
 - **[coloz](https://github.com/coloz)**: il client TLS moderno, il metodo RPC di preparazione, i file per lo sketch
   e gli strumenti originali per Windows
-  ([PR #21](https://github.com/Seeed-Studio/seeed-ambd-firmware/pull/21)). Se la PR verrà accettata e Seeed
-  pubblicherà binari ufficiali, usa quelli.
-- **Seeed Studio**: il firmware RPC, `ambd_flash_tool`, i core Arduino.
+  ([PR #21](https://github.com/Seeed-Studio/seeed-ambd-firmware/pull/21), accettata da Seeed il 2026-11-30 e
+  pubblicata come v2.2.0: usa quella).
+- **Seeed Studio**: il firmware RPC e la sua release v2.2.0, `ambd_flash_tool`, i core Arduino.
 - Chi sviluppa **Mbed TLS**. **N0NBH** per i dati solari.
 
 Parti di terzi e licenze: [NOTICE.md](NOTICE.md). Il codice di questo repository: [MIT](LICENSE).

@@ -1,7 +1,7 @@
 // ham-dashboard — a radio amateur's station dashboard for the Seeed Wio Terminal.
 // Pages: STATION (local time and UTC for the log), SOLAR (hamqsl.com / N0NBH over HTTPS), CHANNELS (your radio).
 // Top buttons: left = station, middle = solar, right = channels. Joystick: left/right = page, up/down = scroll
-// channels, press = refresh now. Needs the modern-TLS Wi-Fi firmware (2.1.3-coloz-tls12.1) for the SOLAR page;
+// channels, press = refresh now. Needs the modern-TLS Wi-Fi firmware (Seeed 2.2.0, or 2.1.3-coloz-tls12.1) for the SOLAR page;
 // with the stock firmware that page says so and never blocks.
 // Edit config.h; put your Wi-Fi in secrets.h (copy secrets.h.example); channels.h comes from tools/gen_channels.py.
 #include <rpcWiFi.h>

@@ -6,7 +6,8 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 WORK="${WORK:-$ROOT/work}"
 
 # Firmware source: Seeed's RPC firmware with the modern TLS client from
-# https://github.com/Seeed-Studio/seeed-ambd-firmware/pull/21 (author: coloz, not merged as of 2026-11-27).
+# https://github.com/Seeed-Studio/seeed-ambd-firmware/pull/21 (author: coloz). Merged by Seeed on 2026-11-30 and released as
+# v2.2.0; this recipe still builds the PR commit as it was before the merge.
 FW_REPO="https://github.com/coloz/seeed-ambd-firmware"
 FW_COMMIT="9a7519d5ef86c27bff05e66c17c856c6b68f0fde"
 FW_VERSION="2.1.3-coloz-tls12.1"

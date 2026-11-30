@@ -1,4 +1,4 @@
-// Copied unchanged from https://github.com/coloz/seeed-ambd-firmware (commit 9a7519d, tools/host/WioTlsBootstrap.h),
+// Copied from https://github.com/coloz/seeed-ambd-firmware (commit 9a7519d, tools/host/WioTlsBootstrap.h),
 // the modern-TLS pull request to Seeed-Studio/seeed-ambd-firmware (#21). Repository license: MIT.
 #ifndef WIO_TLS_BOOTSTRAP_HOST_H
 #define WIO_TLS_BOOTSTRAP_HOST_H
@@ -23,7 +23,9 @@ enum : int32_t {
 // This method exists only in the custom firmware; do not probe an old peer with it.
 inline bool supportsVersion(const char *firmwareVersion)
 {
-    return firmwareVersion != NULL && strcmp(firmwareVersion, "2.1.3-coloz-tls12.1") == 0;
+    // Seeed's official 2.2.0 (PR #21 merged) and the earlier PR build expose the same method.
+    return firmwareVersion != NULL && (strcmp(firmwareVersion, "2.2.0") == 0 ||
+                                       strcmp(firmwareVersion, "2.1.3-coloz-tls12.1") == 0);
 }
 
 // Read rpc_system_version() first. Entropy must be 64 fresh SAMD51 TRNG bytes;

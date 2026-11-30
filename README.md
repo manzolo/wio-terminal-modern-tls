@@ -4,6 +4,14 @@
 
 [![build](https://github.com/manzolo/wio-terminal-modern-tls/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/manzolo/wio-terminal-modern-tls/actions/workflows/build.yml)
 
+> **Update, 2026-11-30: it is official now.** Seeed merged
+> [PR #21](https://github.com/Seeed-Studio/seeed-ambd-firmware/pull/21) and
+> [PR #22](https://github.com/Seeed-Studio/seeed-ambd-firmware/pull/22) and published the Wi-Fi firmware
+> **[v2.2.0](https://github.com/Seeed-Studio/seeed-ambd-firmware/releases/tag/v2.2.0)**, with the same modern TLS
+> client and ready-made images. **Use that** (see [the official firmware 2.2.0](#the-official-firmware-220) below).
+> This repository stays as a reproducible Linux build of the PR as it was before the merge, and its examples work
+> with both firmwares.
+
 > **Unofficial.** Not made, endorsed or supported by Seeed Studio or Realtek. You flash it at your own risk.
 > Going back to the official firmware is one command (`make restore-official`), see below.
 
@@ -17,7 +25,7 @@ servers simply fails. Even `https://example.com` returns `-1`, and `WiFiClientSe
 In October 2026 GitHub user **[coloz](https://github.com/coloz)** proposed a fix to Seeed,
 [seeed-ambd-firmware PR #21](https://github.com/Seeed-Studio/seeed-ambd-firmware/pull/21). It adds a private
 **Mbed TLS 3.6.7** client with TLS 1.2, ECDHE + AES-GCM, SNI and full certificate checks (chain, host name, dates).
-Version string: `2.1.3-coloz-tls12.1`. At the time of writing it is **not merged** and it ships **no binaries**.
+Version string: `2.1.3-coloz-tls12.1`. Until 2026-11-30 it was **not merged** and shipped **no binaries**; Seeed then merged it as version 2.2.0.
 Its build and flash tooling is for **Windows** only.
 
 **This repository builds that firmware on Linux with a few commands, flashes it, and checks that it really
@@ -161,6 +169,41 @@ make restore-official   # writes the stock 2.1.3 images shipped with ambd_flash_
 
 Then upload a sketch that does **not** call the provisioning method (stock firmware does not know it).
 
+## The official firmware 2.2.0
+
+Since 2026-11-30 Seeed ships the modern TLS client in its own release. You only need the images and Seeed's
+flashing tool, no build:
+
+```sh
+curl -LO https://github.com/Seeed-Studio/seeed-ambd-firmware/releases/download/v2.2.0/20261130-seeed-ambd-firmware-rpc-v2.2.0.zip
+mkdir v2.2.0 && unzip 20261130-seeed-ambd-firmware-rpc-v2.2.0.zip -d v2.2.0
+(cd v2.2.0 && sha256sum -c SHA256SUMS)
+git clone https://github.com/Seeed-Studio/ambd_flash_tool && cd ambd_flash_tool
+python3 ambd_flash_tool.py flash --dir ../v2.2.0      # keep the cable connected until "Success"
+```
+
+`rpc_system_version()` then reports `2.2.0`. The provisioning step is unchanged (entropy + UTC time, renewed
+within 6 hours, see [3. Verify it](#3-verify-it)), and so are the headers: Seeed's copies are in
+[`tools/host/`](https://github.com/Seeed-Studio/seeed-ambd-firmware/tree/v2.2.0/tools/host) and the only
+difference is the version they accept. The ones in our examples accept both `2.2.0` and `2.1.3-coloz-tls12.1`.
+Seeed's repository also builds the images on Linux itself (`bash ci/build-firmware.sh`).
+
+Tested on our Wio Terminal on 2026-11-30: the release's `SHA256SUMS` match, the flash reports `Success`, and
+`examples/https-check` gives:
+
+```
+wifi firmware: 2.2.0
+provision: 0
+right CA (Starfield Root G2): 200
+wrong CA (ISRG Root X1): -1
+right CA again: 200
+done
+```
+
+The two boot images of 2.2.0 are byte-identical to the official 2.1.3 ones and to ours; `km0_km4_image2.bin` differs
+(version string and build paths). As its release notes say, 2.2.0 **refuses** an HTTPS connection with no CA (or PSK)
+instead of connecting unauthenticated: always set a CA.
+
 ## Security notes
 
 Before flashing, we had the PR's diff read by a separate reviewer, looking for anything beyond what it claims:
@@ -208,9 +251,9 @@ channel generator.
 
 - **[coloz](https://github.com/coloz)**: the modern TLS client, the RPC provisioning extension, the host headers
   and the original Windows tooling
-  ([PR #21](https://github.com/Seeed-Studio/seeed-ambd-firmware/pull/21)). If the PR gets merged and Seeed ships
-  official binaries, prefer those.
-- **Seeed Studio**: the RPC firmware, `ambd_flash_tool`, the Arduino cores.
+  ([PR #21](https://github.com/Seeed-Studio/seeed-ambd-firmware/pull/21), merged by Seeed on 2026-11-30 and released
+  as v2.2.0: prefer that).
+- **Seeed Studio**: the RPC firmware and its v2.2.0 release, `ambd_flash_tool`, the Arduino cores.
 - **Mbed TLS** contributors. **N0NBH** for the solar data.
 
 Third-party details and licenses: [NOTICE.md](NOTICE.md). This repository's own code: [MIT](LICENSE).

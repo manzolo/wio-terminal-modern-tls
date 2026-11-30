@@ -1,6 +1,6 @@
 // https-check — proves that the modern-TLS Wi-Fi firmware really verifies certificates.
 // Expected on the serial monitor (115200 baud):
-//   wifi firmware: 2.1.3-coloz-tls12.1
+//   wifi firmware: 2.2.0               (or 2.1.3-coloz-tls12.1 with this repository's build)
 //   provision: 0
 //   right CA (Starfield Root G2): 200
 //   wrong CA (ISRG Root X1): -1        <- must FAIL: hamqsl.com is not signed by Let's Encrypt
